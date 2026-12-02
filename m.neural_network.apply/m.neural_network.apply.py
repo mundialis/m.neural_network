@@ -46,10 +46,18 @@
 # % key: output_path
 # % type: string
 # % required: yes
-# % label: Name of the output directory
+# % label: Name of the output directory for discrete classification
+# %end
+
+# %option
+# % key: output_path_prob
+# % type: string
+# % required: no
+# % label: Name of the output directory for class probabilities
 # %end
 
 import os
+import pathlib
 
 import grass.script as grass
 
@@ -65,7 +73,16 @@ def main():
     kwargs["input_model_path"] = options["input_model_path"]
     if options["num_classes"]:
         kwargs["num_classes"] = int(options["num_classes"])
-    kwargs["output_path"] = options["output_path"]
+    output_path = options["output_path"]
+    kwargs["output_path"] = output_path
+    if not pathlib.Path(output_path).is_dir():
+        pathlib.Path(output_path).mkdir(parents=True)
+    # optional class probabilities
+    output_path_prob = options["output_path_prob"]
+    if output_path_prob:
+        kwargs["output_path_prob"] = output_path_prob
+        if not pathlib.Path(output_path_prob).is_dir():
+            pathlib.Path(output_path_prob).mkdir(parents=True)
 
     grass.message("Applying classification model...")
     smp_infer(**kwargs)
